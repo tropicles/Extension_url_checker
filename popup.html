@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Safety Checker</title>
+    <style>
+        body {
+            width: 350px;
+            margin: 0;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: height 0.2s ease-in-out;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header p {
+            margin: 5px 0 0 0;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .status-safe { background-color: #4CAF50; }
+        .status-unsafe { background-color: #f44336; }
+        .status-unknown { background-color: #757575; }
+
+        .status-text { font-weight: 500; font-size: 18px; }
+
+        .url-display {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            word-break: break-all;
+            margin-bottom: 12px;
+        }
+
+        .feature-summary { font-size: 12px; opacity: 0.9; }
+        .actions { display: flex; gap: 8px; margin-bottom: 16px; }
+
+        .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: rgba(255, 255, 255, 0.9); color: #667eea; }
+        .btn-primary:hover { background: white; transform: translateY(-1px); }
+        .btn-secondary { background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid rgba(255, 255, 255, 0.3); }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.3); }
+
+        .loading { text-align: center; padding: 20px; }
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .details {
+            max-height: 0;
+            overflow-y: auto;
+            transition: max-height 0.4s ease-in-out;
+        }
+
+        .details.expanded {
+            max-height: 250px; /* Increased height to show more features */
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 11px;
+            margin-top: 12px;
+        }
+
+        .feature-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 6px 8px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .feature-value { font-weight: bold; }
+        .feature-value.positive { color: #81C784; } /* Lighter green */
+        .feature-value.negative { color: #E57373; } /* Lighter red */
+        .feature-value.neutral { color: #FFD54F; } /* Lighter yellow */
+
+        .error {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            color: #ffcccb;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ URL Safety Checker</h1>
+        <p>AI-powered phishing detection</p>
+    </div>
+
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Analyzing current page...</p>
+    </div>
+
+    <div id="content" style="display: none;">
+        <div class="status-card">
+            <div class="status-indicator">
+                <div id="statusIcon" class="status-icon"></div>
+                <div id="statusText" class="status-text"></div>
+            </div>
+            <div id="urlDisplay" class="url-display"></div>
+            <div id="featureSummary" class="feature-summary"></div>
+        </div>
+
+        <div class="actions">
+            <button id="recheckBtn" class="btn btn-primary">🔄 Recheck</button>
+            <button id="detailsBtn" class="btn btn-secondary">📊 Details</button>
+        </div>
+
+        <div id="details" class="details">
+            <div class="status-card">
+                <h3 style="margin: 0 0 12px 0; font-size: 14px;">Feature Analysis</h3>
+                <div id="featureGrid" class="feature-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="error" class="error" style="display: none;">
+        <p id="errorMessage"></p>
+        <button id="retryBtn" class="btn btn-primary" style="margin-top: 10px; width: 50%;">Try Again</button>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

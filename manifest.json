@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "URL Safety Checker",
+  "version": "1.1",
+  "description": "Automatically checks URL safety using machine learning and provides warnings.",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "storage",
+    "webNavigation",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["feature_extractor.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "URL Safety Checker"
+  }
+}
