@@ -1,0 +1,32 @@
+Unsafe websites detected Succesfully:- 
+http://maliciouswebsitetest.com/
+http://zero.webappsecurity.com/
+http://www.vulnweb.com/
+http://testhtml5.vulnweb.com/#/popular
+http://www.itsecgames.com/bugs.htm
+http://proplast.co.nz/
+http://hutagosya.com/
+http://g-dent.ru/
+http://onami.free.fr/
+http://www.cuntoons.com/erotica/
+http://us.intacct.com/
+
+
+
+Unsafe websites not detected:-
+http://testfire.net/
+http://testphp.vulnweb.com/
+http://testaspnet.vulnweb.com/
+http://testasp.vulnweb.com/
+https://shizuoka.ssvf.mbsrv.jp/
+http://ruzi-hana.co.jp/
+http://nisekotourguide.net/
+http://meta-designs.com/
+http://babal.net/
+
+
+
+Safe websites Flagged Safe (Innaccurate Model Would Flag unsafe):-
+http://web.simmons.edu/~grovesd/comm244/notes/week2/links
+https://tinyurl.com/
+http://www.autocpa.com/
